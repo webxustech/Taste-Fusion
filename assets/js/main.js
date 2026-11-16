@@ -374,16 +374,27 @@
         }
     });
 
+    function revealTabWow($container) {
+        if (!$container || !$container.length) return;
+        $container.find(".wow").each(function () {
+            $(this)
+                .removeClass("wow fadeinup animated")
+                .css({
+                    visibility: "visible",
+                    opacity: "1",
+                    "animation-name": "none",
+                    "animation-delay": "0s"
+                });
+        });
+    }
+
     /*----------- Ensure Swipers and WOW Elements Work Inside Tabs ----------*/
     $("[data-bs-toggle='tab']").on("shown.bs.tab", function (e) {
         var targetSelector = $(e.target).attr("data-bs-target") || $(e.target).attr("href");
         var targetTabContent = targetSelector ? $(targetSelector) : $();
         var swiperContainer = targetTabContent.find(".swiper-container");
 
-        targetTabContent.find(".wow").each(function () {
-            var $el = $(this);
-            $el.css({ visibility: "visible", "animation-name": "fadeinup" }).addClass("animated");
-        });
+        revealTabWow(targetTabContent);
 
         swiperContainer.each(function () {
             var swiperInstance = this.swiper;
@@ -1270,6 +1281,7 @@
 
     /*---------- Wow Active ----------*/
     function wowAnimation() {
+        revealTabWow($(".tab-content .tab-pane"));
         var wow = new WOW({
             boxClass: 'wow',
             animateClass: 'animated',
