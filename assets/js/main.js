@@ -31,11 +31,27 @@
     ==================================*/
     /*
 
-  /*---------- 01. On Load Function ----------*/
-    $(window).on("load", function () {
-        $(".preloader").fadeOut();
+    /*---------- 01. On Load Function ----------*/
+    // The page can be used once its markup is parsed; waiting for every image
+    // (including off-screen images) keeps the full-screen loader up too long.
+    var preloaderReleased = false;
+    function releasePreloader() {
+        if (preloaderReleased) return;
+        preloaderReleased = true;
+
+        if ($(".preloader").length) {
+            $(".preloader").stop(true, true).fadeOut(250);
+        }
         wowAnimation();
-    });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", releasePreloader, { once: true });
+    } else {
+        releasePreloader();
+    }
+    // Keep the loader from trapping visitors if parsing or a script stalls.
+    window.setTimeout(releasePreloader, 2500);
 
     /*---------- 02. Preloader ----------*/
     if ($(".preloader").length > 0) {
@@ -358,10 +374,16 @@
         }
     });
 
-    /*----------- Ensure Swipers Work Inside Tabs ----------*/
+    /*----------- Ensure Swipers and WOW Elements Work Inside Tabs ----------*/
     $("[data-bs-toggle='tab']").on("shown.bs.tab", function (e) {
-        var targetTabContent = $($(e.target).attr("href"));
+        var targetSelector = $(e.target).attr("data-bs-target") || $(e.target).attr("href");
+        var targetTabContent = targetSelector ? $(targetSelector) : $();
         var swiperContainer = targetTabContent.find(".swiper-container");
+
+        targetTabContent.find(".wow").each(function () {
+            var $el = $(this);
+            $el.css({ visibility: "visible", "animation-name": "fadeinup" }).addClass("animated");
+        });
 
         swiperContainer.each(function () {
             var swiperInstance = this.swiper;
